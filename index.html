@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taí Bíblia Notes</title>
+    <style>
+        /* ========== RESET E BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+        body {
+            background: linear-gradient(to bottom, #05152e, #0a2348);
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== CABEÇALHO PRINCIPAL (HOME) ========== */
+        header {
+            padding: 18px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #041224;
+            border-bottom: 3px solid #d4af37;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: #d4af37;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        .logo span {
+            color: white;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        .container {
+            padding: 20px 15px;
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        h2 {
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* ========== ANIMAÇÃO DE PÁGINAS ========== */
+        .page {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeIn 0.25s ease;
+        }
+        .page.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== HOME – ÍNDICE ========== */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #132f5d;
+            color: white;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        .tab.active {
+            background: #d4af37;
+            color: black;
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.3);
+        }
+        .books {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 10px;
+            padding-bottom: 20px;
+        }
+        .book {
+            background: #173b73;
+            border: 1px solid #d4af37;
+            padding: 12px 5px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+        }
+        .book:hover {
+            background: #d4af37;
+            color: black;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        .book:active {
+            transform: translateY(0);
+        }
+
+        /* ========== BARRA DE FERRAMENTAS (geral) ========== */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            background: rgba(4, 18, 36, 0.4);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        .toolbar button {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #d4af37;
+            color: black;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            font-size: 14px;
+            min-height: 44px;
+            min-width: 44px;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .toolbar button:active {
+            transform: scale(0.94);
+        }
+        .toolbar button:focus-visible {
+            outline: 2px solid #d4af37;
+            outline-offset: 2px;
+        }
+        /* Botão Voltar – VERDE */
+        .btn-voltar {
+            background: #00AA00 !important;
+            color: white !important;
+        }
+        .btn-voltar:hover {
+            background: #008800 !important;
+        }
+        /* Botão Ellen White – VERMELHO */
+        .btn-ellen-white {
+            background: #FF0000 !important;
+            color: white !important;
+        }
+        .btn-ellen-white:hover {
+            background: #CC0000 !important;
+        }
+        .btn-negrito {
+            background: #2196F3 !important;
+            color: white !important;
+        }
+        .btn-limpar {
+            background: #ff5722 !important;
+            color: white !important;
+        }
+        .btn-limpar:hover {
+            background: #e64a19 !important;
+        }
+
+        /* ========== OCULTAR BOTÃO LIMPAR ========== */
+        .btn-limpar {
+            display: none !important;
+        }
+
+        /* Indicador de salvamento */
+        #saveIndicator {
+            font-size: 13px;
+            color: #d4af37;
+            margin-left: 8px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        #saveIndicator.show {
+            opacity: 1;
+        }
+
+        /* ========== ÁREA DE EDIÇÃO ========== */
+        .paper {
+            background: #f7f1de;
+            color: black;
+            border: 4px solid #d4af37;
+            border-radius: 15px;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1), 0 10px 25px rgba(0, 0, 0, 0.4);
+            margin-bottom: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        .paper .editor {
+            flex: 1;
+            outline: none;
+            font-size: 18px;
+            line-height: 1.6;
+            overflow-y: auto;
+            word-break: break-word;
+            padding-right: 5px;
+            min-height: 100px;
+        }
+        /* Placeholder simulado para contenteditable */
+        .paper .editor:empty::before {
+            content: attr(data-placeholder);
+            color: #888;
+            pointer-events: none;
+            font-style: italic;
+        }
+
+        .paper .editor::-webkit-scrollbar {
+            width: 6px;
+        }
+        .paper .editor::-webkit-scrollbar-thumb {
+            background: #d4af37;
+            border-radius: 10px;
+        }
+
+        .title-book {
+            text-align: center;
+            color: #d4af37;
+            margin-bottom: 12px;
+            font-size: 22px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ========== TELA ELLEN WHITE ========== */
+        .ellen-white-book-name {
+            text-align: center;
+            font-size: 26px;
+            font-weight: bold;
+            color: #d4af37;
+            margin-top: 5px;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+        .ellen-white-title {
+            text-align: center;
+            color: #d4af37;
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        /* ========== UTILITÁRIOS ========== */
+        .hide-header header {
+            display: none;
+        }
+        .hide-header .container {
+            height: 100vh;
+            padding-top: 0;
+        }
+
+        /* ========== RESPONSIVO ========== */
+        @media (max-width: 480px) {
+            .toolbar button {
+                padding: 8px 10px;
+                font-size: 13px;
+                min-height: 40px;
+                min-width: 40px;
+            }
+            .book {
+                font-size: 13px;
+                padding: 10px 3px;
+            }
+            .logo {
+                font-size: 22px;
+            }
+            .paper {
+                padding: 12px;
+            }
+            .paper .editor {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== CABEÇALHO – visível apenas na home ===== -->
+    <header id="mainHeader">
+        <div class="logo">
+            Taí Bíblia <span>Notes</span>
+        </div>
+    </header>
+
+    <div class="container" id="mainContainer">
+
+        <!-- ===== HOME ===== -->
+        <div id="homePage" class="page active">
+            <h2>Índice da Bíblia</h2>
+            <div class="tabs">
+                <button class="tab active" onclick="showOT()" aria-label="Velho Testamento">Velho Testamento</button>
+                <button class="tab" onclick="showNT()" aria-label="Novo Testamento">Novo Testamento</button>
+            </div>
+            <div class="books" id="books"></div>
+        </div>
+
+        <!-- ===== TELA DE ANOTAÇÕES (principal) ===== -->
+        <div id="editorPage" class="page">
+            <div class="toolbar">
+                <button class="btn-voltar" onclick="goBack()" aria-label="Voltar">⬅ Voltar</button>
+                <button onclick="saveNote()" aria-label="Salvar">💾 Salvar</button>
+                <button onclick="copyText()" aria-label="Copiar">📄 Copiar</button>
+                <button class="btn-ellen-white" onclick="openEllenWhite()" aria-label="Ellen White">Ellen White</button>
+                <button onclick="fontPlus()" aria-label="Aumentar fonte">A+</button>
+                <button onclick="fontMinus()" aria-label="Diminuir fonte">A-</button>
+                <button class="btn-negrito" onclick="toggleBold(event)" aria-label="Negrito"><b>N</b></button>
+                <button class="btn-limpar" onclick="clearEditor()" aria-label="Limpar anotações">🗑️ Limpar</button>
+                <span id="saveIndicator">✓ Salvo</span>
+            </div>
+
+            <h2 class="title-book" id="bookTitle"></h2>
+
+            <div class="paper">
+                <div id="editor" class="editor" contenteditable="true" data-placeholder="Comece a digitar aqui..."></div>
+            </div>
+        </div>
+
+        <!-- ===== TELA ELLEN WHITE ===== -->
+        <div id="ellenWhitePage" class="page">
+            <div class="ellen-white-book-name" id="ellenBookName"></div>
+            <h2 class="ellen-white-title">Ellen White</h2>
+
+            <div class="toolbar">
+                <button class="btn-voltar" onclick="goBackFromEllenWhite()" aria-label="Voltar">⬅ Voltar</button>
+                <button onclick="saveEllenNote()" aria-label="Salvar">💾 Salvar</button>
+                <button onclick="copyEllenText()" aria-label="Copiar">📄 Copiar</button>
+                <button onclick="ellenFontPlus()" aria-label="Aumentar fonte">A+</button>
+                <button onclick="ellenFontMinus()" aria-label="Diminuir fonte">A-</button>
+                <button class="btn-negrito" onclick="toggleBold(event)" aria-label="Negrito"><b>N</b></button>
+                <button class="btn-limpar" onclick="clearEllenEditor()" aria-label="Limpar anotações">🗑️ Limpar</button>
+                <span id="saveIndicatorEllen">✓ Salvo</span>
+            </div>
+
+            <div class="paper">
+                <div id="ellenEditor" class="editor" contenteditable="true" data-placeholder="Anotações da Ellen White..."></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================================
+        //  LISTAS DE LIVROS (abreviações)
+        // ============================================================
+        const oldBooks = [
+            "Gn", "Êx", "Lv", "Nm", "Dt",
+            "Js", "Jz", "Rt", "1Sm", "2Sm",
+            "1Rs", "2Rs", "1Cr", "2Cr", "Ed",
+            "Ne", "Et", "Jó", "Sl", "Pv",
+            "Ec", "Ct", "Is", "Jr", "Lm",
+            "Ez", "Dn", "Os", "Jl", "Am",
+            "Ob", "Jn", "Mq", "Na", "Hc",
+            "Sf", "Ag", "Zc", "Ml"
+        ];
+
+        const newBooks = [
+            "Mt", "Mc", "Lc", "Jo", "At",
+            "Rm", "1Co", "2Co", "Gl", "Ef",
+            "Fp", "Cl", "1Ts", "2Ts", "1Tm",
+            "2Tm", "Tt", "Fm", "Hb", "Tg",
+            "1Pe", "2Pe", "1Jo", "2Jo", "3Jo",
+            "Jd", "Ap"
+        ];
+
+        // ============================================================
+        //  MAPEAMENTO ABREVIAÇÃO → NOME COMPLETO
+        // ============================================================
+        const fullNames = {
+            "Gn": "Gênesis",
+            "Êx": "Êxodo",
+            "Lv": "Levítico",
+            "Nm": "Números",
+            "Dt": "Deuteronômio",
+            "Js": "Josué",
+            "Jz": "Juízes",
+            "Rt": "Rute",
+            "1Sm": "1 Samuel",
+            "2Sm": "2 Samuel",
+            "1Rs": "1 Reis",
+            "2Rs": "2 Reis",
+            "1Cr": "1 Crônicas",
+            "2Cr": "2 Crônicas",
+            "Ed": "Esdras",
+            "Ne": "Neemias",
+            "Et": "Ester",
+            "Jó": "Jó",
+            "Sl": "Salmos",
+            "Pv": "Provérbios",
+            "Ec": "Eclesiastes",
+            "Ct": "Cantares",
+            "Is": "Isaías",
+            "Jr": "Jeremias",
+            "Lm": "Lamentações",
+            "Ez": "Ezequiel",
+            "Dn": "Daniel",
+            "Os": "Oséias",
+            "Jl": "Joel",
+            "Am": "Amós",
+            "Ob": "Obadias",
+            "Jn": "Jonas",
+            "Mq": "Miquéias",
+            "Na": "Naum",
+            "Hc": "Habacuque",
+            "Sf": "Sofonias",
+            "Ag": "Ageu",
+            "Zc": "Zacarias",
+            "Ml": "Malaquias",
+            "Mt": "Mateus",
+            "Mc": "Marcos",
+            "Lc": "Lucas",
+            "Jo": "João",
+            "At": "Atos",
+            "Rm": "Romanos",
+            "1Co": "1 Coríntios",
+            "2Co": "2 Coríntios",
+            "Gl": "Gálatas",
+            "Ef": "Efésios",
+            "Fp": "Filipenses",
+            "Cl": "Colossenses",
+            "1Ts": "1 Tessalonicenses",
+            "2Ts": "2 Tessalonicenses",
+            "1Tm": "1 Timóteo",
+            "2Tm": "2 Timóteo",
+            "Tt": "Tito",
+            "Fm": "Filemom",
+            "Hb": "Hebreus",
+            "Tg": "Tiago",
+            "1Pe": "1 Pedro",
+            "2Pe": "2 Pedro",
+            "1Jo": "1 João",
+            "2Jo": "2 João",
+            "3Jo": "3 João",
+            "Jd": "Judas",
+            "Ap": "Apocalipse"
+        };
+
+        // ============================================================
+        //  VARIÁVEIS GLOBAIS
+        // ============================================================
+        let currentBook = "";
+        let currentFont = 18;
+        let ellenFontSize = 18;
+        let saveTimeout = null;
+        let ellenSaveTimeout = null;
+
+        // Elementos DOM
+        const homePage = document.getElementById("homePage");
+        const editorPage = document.getElementById("editorPage");
+        const ellenWhitePage = document.getElementById("ellenWhitePage");
+        const mainHeader = document.getElementById("mainHeader");
+        const mainContainer = document.getElementById("mainContainer");
+        const editor = document.getElementById("editor");
+        const ellenEditor = document.getElementById("ellenEditor");
+        const saveIndicator = document.getElementById("saveIndicator");
+        const saveIndicatorEllen = document.getElementById("saveIndicatorEllen");
+
+        // ============================================================
+        //  RENDERIZAÇÃO DOS LIVROS
+        // ============================================================
+        function renderBooks(list) {
+            const area = document.getElementById("books");
+            area.innerHTML = "";
+            list.forEach(book => {
+                const btn = document.createElement("div");
+                btn.className = "book";
+                btn.innerText = book;
+                btn.onclick = () => openBook(book);
+                area.appendChild(btn);
+            });
+        }
+
+        // ============================================================
+        //  ABRIR LIVRO
+        // ============================================================
+        function openBook(book) {
+            currentBook = book;
+            showPage(editorPage);
+            mainHeader.style.display = "none";
+
+            const fullName = fullNames[book] || book;
+            document.getElementById("bookTitle").innerText = "Anotações - " + fullName;
+
+            const saved = localStorage.getItem("note_" + book);
+            editor.innerHTML = saved || "";
+
+            const savedFont = localStorage.getItem("fontSize_" + book);
+            currentFont = savedFont ? parseInt(savedFont, 10) : 18;
+            editor.style.fontSize = currentFont + "px";
+
+            // Foco automático
+            setTimeout(() => editor.focus(), 150);
+        }
+
+        // ============================================================
+        //  MUDANÇA DE PÁGINA
+        // ============================================================
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            page.classList.add('active');
+        }
+
+        // ============================================================
+        //  VOLTAR PARA A HOME
+        // ============================================================
+        function goBack() {
+            saveNoteSilent();
+            showPage(homePage);
+            mainHeader.style.display = "flex";
+        }
+
+        // ============================================================
+        //  ABRIR TELA ELLEN WHITE
+        // ============================================================
+        function openEllenWhite() {
+            saveNoteSilent();
+            showPage(ellenWhitePage);
+
+            const fullName = fullNames[currentBook] || currentBook;
+            document.getElementById("ellenBookName").innerText = fullName.toUpperCase();
+
+            const ellenSaved = localStorage.getItem("ellen_note_" + currentBook);
+            ellenEditor.innerHTML = ellenSaved || "";
+
+            const savedEllenFont = localStorage.getItem("ellen_fontSize_" + currentBook);
+            ellenFontSize = savedEllenFont ? parseInt(savedEllenFont, 10) : 18;
+            ellenEditor.style.fontSize = ellenFontSize + "px";
+
+            setTimeout(() => ellenEditor.focus(), 150);
+        }
+
+        // ============================================================
+        //  VOLTAR DA TELA ELLEN WHITE
+        // ============================================================
+        function goBackFromEllenWhite() {
+            saveEllenNoteSilent();
+            showPage(editorPage);
+        }
+
+        // ============================================================
+        //  SALVAR E INDICADOR
+        // ============================================================
+        function showSaved(indicator) {
+            indicator.classList.add('show');
+            clearTimeout(indicator._hideTimer);
+            indicator._hideTimer = setTimeout(() => indicator.classList.remove('show'), 2000);
+        }
+
+        function saveNote() {
+            saveNoteSilent();
+            showSaved(saveIndicator);
+        }
+
+        function saveNoteSilent() {
+            if (currentBook) {
+                localStorage.setItem("note_" + currentBook, editor.innerHTML);
+                localStorage.setItem("fontSize_" + currentBook, currentFont);
+            }
+        }
+
+        // Debounce para salvamento automático
+        editor.addEventListener('input', () => {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                saveNoteSilent();
+                showSaved(saveIndicator);
+            }, 500);
+        });
+
+        // ============================================================
+        //  SALVAR ELLEN WHITE
+        // ============================================================
+        function saveEllenNote() {
+            saveEllenNoteSilent();
+            showSaved(saveIndicatorEllen);
+        }
+
+        function saveEllenNoteSilent() {
+            if (currentBook) {
+                localStorage.setItem("ellen_note_" + currentBook, ellenEditor.innerHTML);
+                localStorage.setItem("ellen_fontSize_" + currentBook, ellenFontSize);
+            }
+        }
+
+        ellenEditor.addEventListener('input', () => {
+            clearTimeout(ellenSaveTimeout);
+            ellenSaveTimeout = setTimeout(() => {
+                saveEllenNoteSilent();
+                showSaved(saveIndicatorEllen);
+            }, 500);
+        });
+
+        // ============================================================
+        //  COPIAR TEXTOS
+        // ============================================================
+        function copyText() {
+            const text = editor.innerText;
+            executeCopy(text);
+        }
+
+        function copyEllenText() {
+            const text = ellenEditor.innerText;
+            executeCopy(text);
+        }
+
+        function executeCopy(text) {
+            if (!text.trim()) {
+                alert("Não há texto para copiar!");
+                return;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Copiado para a área de transferência!");
+            }).catch(() => {
+                const area = document.createElement("textarea");
+                area.value = text;
+                document.body.appendChild(area);
+                area.select();
+                document.execCommand("copy");
+                document.body.removeChild(area);
+                alert("Copiado para a área de transferência!");
+            });
+        }
+
+        // ============================================================
+        //  CONTRÔLE DE FONTES
+        // ============================================================
+        function fontPlus() {
+            currentFont += 2;
+            editor.style.fontSize = currentFont + "px";
+            saveNoteSilent();
+        }
+
+        function fontMinus() {
+            currentFont = Math.max(10, currentFont - 2);
+            editor.style.fontSize = currentFont + "px";
+            saveNoteSilent();
+        }
+
+        function ellenFontPlus() {
+            ellenFontSize += 2;
+            ellenEditor.style.fontSize = ellenFontSize + "px";
+            saveEllenNoteSilent();
+        }
+
+        function ellenFontMinus() {
+            ellenFontSize = Math.max(10, ellenFontSize - 2);
+            ellenEditor.style.fontSize = ellenFontSize + "px";
+            saveEllenNoteSilent();
+        }
+
+        // ============================================================
+        //  NEGRITO (com preservação do foco)
+        // ============================================================
+        function toggleBold(event) {
+            event.preventDefault();
+            document.execCommand('bold', false, null);
+            // Garante que o editor mantenha o foco
+            const activeEditor = document.activeElement;
+            if (activeEditor && activeEditor.classList.contains('editor')) {
+                activeEditor.focus();
+            }
+        }
+
+        // ============================================================
+        //  LIMPAR ANOTAÇÕES (funções mantidas, mesmo com botão oculto)
+        // ============================================================
+        function clearEditor() {
+            if (confirm('Tem certeza que deseja limpar todas as anotações deste livro?')) {
+                editor.innerHTML = '';
+                saveNoteSilent();
+                showSaved(saveIndicator);
+            }
+        }
+
+        function clearEllenEditor() {
+            if (confirm('Tem certeza que deseja limpar todas as anotações de Ellen White para este livro?')) {
+                ellenEditor.innerHTML = '';
+                saveEllenNoteSilent();
+                showSaved(saveIndicatorEllen);
+            }
+        }
+
+        // ============================================================
+        //  TABS (VT / NT)
+        // ============================================================
+        function showOT() {
+            document.querySelectorAll(".tab")[0].classList.add("active");
+            document.querySelectorAll(".tab")[1].classList.remove("active");
+            renderBooks(oldBooks);
+        }
+
+        function showNT() {
+            document.querySelectorAll(".tab")[1].classList.add("active");
+            document.querySelectorAll(".tab")[0].classList.remove("active");
+            renderBooks(newBooks);
+        }
+
+        // ============================================================
+        //  INICIALIZAÇÃO
+        // ============================================================
+        renderBooks(oldBooks);
+
+        // Atalho de teclado Ctrl+B para negrito (opcional, pois o navegador já faz)
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+                const active = document.activeElement;
+                if (active && active.classList.contains('editor')) {
+                    e.preventDefault();
+                    document.execCommand('bold', false, null);
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
